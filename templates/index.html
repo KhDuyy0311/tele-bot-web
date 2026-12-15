@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Điều Khiển Bot Telegram</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 20px auto; padding: 15px; background: #f9f9f9; }
+    .box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    input, textarea, button { width: 100%; margin: 8px 0; padding: 12px; box-sizing: border-box; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; }
+    button { background: #0088cc; color: white; border: none; font-weight: bold; }
+    button.secondary { background: #555; }
+    pre { background: #222; color: #0f0; padding: 12px; border-radius: 5px; overflow-x: auto; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>Điều Khiển Bot Telegram</h3>
+    <input type="text" id="chatId" placeholder="Nhập Chat ID người nhận..." />
+    <textarea id="message" rows="4" placeholder="Nhập nội dung tin nhắn..."></textarea>
+    <button onclick="sendMessage()">Gửi Tin Nhắn</button>
+    <button class="secondary" onclick="getUpdates()">Lấy Tin Nhắn Mới Gửi Đến Bot</button>
+    <pre id="result">Kết quả sẽ hiện tại đây...</pre>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const chatId = document.getElementById('chatId').value;
+      const text = document.getElementById('message').value;
+      document.getElementById('result').textContent = "Đang gửi...";
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId, text })
+      });
+      document.getElementById('result').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    async function getUpdates() {
+      document.getElementById('result').textContent = "Đang tải...";
+      const res = await fetch('/api/updates');
+      document.getElementById('result').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
